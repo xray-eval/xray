@@ -58,6 +58,28 @@ function span(
 	};
 }
 
+function Register({ controls }: { controls: PlayerControls }) {
+	useRegisterPlayer(controls);
+	return null;
+}
+
+function SelectionReadout() {
+	const { selectedSpanId } = useSpanSelection();
+	return <output data-testid="selected">{selectedSpanId ?? "none"}</output>;
+}
+
+function Driver({
+	controls,
+	onPublish,
+}: {
+	controls: PlayerControls;
+	onPublish: (publish: (state: PlayheadState) => void) => void;
+}) {
+	useRegisterPlayer(controls);
+	onPublish(usePublishPlayhead());
+	return null;
+}
+
 describe("TraceTree", () => {
 	it("renders the empty state when there are no spans", () => {
 		render(
@@ -107,13 +129,9 @@ describe("TraceTree", () => {
 			highlight: (a, b) => highlights.push([a, b]),
 			clearHighlight: () => clears.push(1),
 		};
-		function Register() {
-			useRegisterPlayer(controls);
-			return null;
-		}
 		render(
 			<PlayerProvider>
-				<Register />
+				<Register controls={controls} />
 				<TraceTree
 					turns={[turn(0, "user", 0, 2_500)]}
 					spans={[span(1, "stt.transcribe", 750, 1_400)]}
@@ -176,11 +194,6 @@ describe("TraceTree", () => {
 });
 
 describe("TraceTree selection", () => {
-	function SelectionReadout() {
-		const { selectedSpanId } = useSpanSelection();
-		return <output data-testid="selected">{selectedSpanId ?? "none"}</output>;
-	}
-
 	it("clicking a span selects it and marks the row aria-current", () => {
 		render(
 			<PlayerProvider>
@@ -249,14 +262,12 @@ describe("TracePlayhead", () => {
 			highlight: noop,
 			clearHighlight: noop,
 		};
-		function Driver() {
-			useRegisterPlayer(controls);
-			publish = usePublishPlayhead();
-			return null;
-		}
+		const capture = (p: (state: PlayheadState) => void) => {
+			publish = p;
+		};
 		render(
 			<PlayerProvider>
-				<Driver />
+				<Driver controls={controls} onPublish={capture} />
 				<TraceTree turns={SINGLE_TURN} spans={[]} zoom={zoom} />
 			</PlayerProvider>,
 		);

@@ -34,7 +34,7 @@ jobs:
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25  # v2.22.1
+        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43  # v2.22.3
         with:
           # Start in audit mode to learn the egress profile, then flip to `block`
           # with an allowed-endpoints list once stable.
@@ -119,12 +119,10 @@ jobs:
           # entry lives in pnpm-workspace.yaml; it is deliberately not duplicated
           # here, so that there is one place to read and two places to delete.
           #
-          # One entry as of 2026-11-18, the twin of the same GHSA in
-          # pnpm-workspace.yaml `auditConfig.ignoreGhsas` — picomatch (no
-          # patched release exists). The braces twin went the same day, because
-          # GitHub withdrew that advisory. Delete each here on the same commit
-          # that deletes it there.
-          allow-ghsas: GHSA-fc5q-39xc-vjpf
+          # NO entries as of 2026-12-03, so the key is absent: the last one,
+          # picomatch GHSA-fc5q-39xc-vjpf, went with its pnpm twin when GitHub
+          # withdrew the advisory (2026-11-18T15:38Z). If one is ever needed
+          # again, add `allow-ghsas:` here on the same commit as the pnpm entry.
           # ELv2-redistributable bundle: reject every copyleft family on any
           # new prod dep. The SPA is built with Bun's HTML bundler, which
           # inlines JS into single output chunks — so even weak-copyleft

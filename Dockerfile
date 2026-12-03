@@ -12,8 +12,8 @@
 # GitHub Action pinning. Bump the tag in the comment and the digest in the
 # same commit.
 #
-# node:24.22.1-bookworm-slim (matches .nvmrc)
-FROM node@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS prod-deps
+# node:24.22.3-bookworm-slim (matches .nvmrc)
+FROM node@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS prod-deps
 
 ENV CI=1 \
     PNPM_HOME=/root/.local/share/pnpm \
@@ -30,8 +30,8 @@ RUN corepack enable && corepack prepare --activate \
 
 # --- Stage 2: runtime --------------------------------------------------------
 #
-# oven/bun:1.4.3-debian (matches .tool-versions; pinned by manifest digest)
-FROM oven/bun@sha256:923bedb355f7746666659f71e724998159a5c8c54bd1cb1030e1975a0698415b AS runtime
+# oven/bun:1.4.4-debian (matches .tool-versions; pinned by manifest digest)
+FROM oven/bun@sha256:93d5032fe06d163427822dc1598f420363759bb18155c9cc90eb1be05a64a19e AS runtime
 
 # Non-root user. The image carries code + production deps; secrets are
 # runtime-only (.claude/rules/public-repo.md §2) — never ARG/ENV them here.

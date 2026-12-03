@@ -9,17 +9,17 @@
 # copied in from the official bun image. Both pinned by manifest digest per
 # .claude/rules/supply-chain.md §4.
 
-# oven/bun:1.4.3-debian
-FROM oven/bun@sha256:923bedb355f7746666659f71e724998159a5c8c54bd1cb1030e1975a0698415b AS bun-src
+# oven/bun:1.4.4-debian
+FROM oven/bun@sha256:93d5032fe06d163427822dc1598f420363759bb18155c9cc90eb1be05a64a19e AS bun-src
 
-# node:24.22.1-bookworm (matches .nvmrc). NOT the -bookworm-slim variant: the
+# node:24.22.3-bookworm (matches .nvmrc). NOT the -bookworm-slim variant: the
 # slim image omits git, and `apt-get install git` at build time is currently
 # broken on bookworm-slim because apt 2.6.1's apt-key signature-split pipeline
 # mis-parses the multi-signature InRelease Debian ships (gpgv validates the
 # file directly; apt's wrapper exits 1 with an empty parse). The non-slim
 # image ships git preinstalled, so we never invoke apt at build time.
 # Production (Dockerfile) stays on -slim because it doesn't need git.
-FROM node@sha256:6449e19d8184d84062525b6a7524def03146c2cb04a7f08b076680d0e8e4240a
+FROM node@sha256:9d266751ca3d7fdbe651c878ffd5ad0a42fed49a18c283509267c97f025b7496
 
 COPY --from=bun-src /usr/local/bin/bun /usr/local/bin/bun
 
@@ -32,7 +32,7 @@ COPY --from=bun-src /usr/local/bin/bun /usr/local/bin/bun
 # `packageManager` field to read. Keep it equal to package.json's
 # `packageManager` — a mismatch means `pnpm dev` resolves the lockfile with a
 # different pnpm than CI and every developer.
-RUN corepack enable && corepack prepare pnpm@11.28.6 --activate
+RUN corepack enable && corepack prepare pnpm@11.28.10 --activate
 
 # Pre-create /app/node_modules and /data owned by the dev UID so the named
 # volumes attached at runtime inherit that ownership (Docker copies the
