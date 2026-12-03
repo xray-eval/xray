@@ -484,6 +484,14 @@ overrides:
 # the two changed lines are identical to the 1.171.38 patch. Verified on bun
 # 1.4.4: under `bun --hot`, editing root-layout.tsx swaps the text with one
 # page load total (a `window` marker survives) and no console errors.
+# Re-checked 2026-12-03, still load-bearing: with the patch removed the SPA
+# never renders under `bun --hot` on bun 1.4.4. oven-sh/bun#40259 was CLOSED
+# unmerged as stale on 2026-11-26; the fix now lives in oven-sh/bun#49832 (in
+# review), tracking issue oven-sh/bun#40248 (open). TanStack/router#8585 and
+# its PR #8586 are open, and 1.171.39 is still router-core's newest release.
+# New DELETE condition: a Bun release ships #49832 (or #40248 closes as
+# fixed), or router-core breaks the cycle — then re-test `hmr: true` without
+# the patch.
 patchedDependencies:
   '@tanstack/router-core@1.171.39': patches/@tanstack__router-core@1.171.39.patch
 
