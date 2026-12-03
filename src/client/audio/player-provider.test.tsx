@@ -20,6 +20,36 @@ function wrapper({ children }: { children: React.ReactNode }) {
 	return <PlayerProvider>{children}</PlayerProvider>;
 }
 
+function Publisher({
+	onPublish,
+}: {
+	onPublish: (publish: (state: PlayheadState) => void) => void;
+}) {
+	onPublish(usePublishPlayhead());
+	return null;
+}
+
+function Readout({ id }: { id: string }) {
+	const { sec } = usePlayhead();
+	return <span data-testid={id}>{sec}</span>;
+}
+
+function Tree({
+	showB,
+	onPublish,
+}: {
+	showB: boolean;
+	onPublish: (publish: (state: PlayheadState) => void) => void;
+}) {
+	return (
+		<PlayerProvider>
+			<Publisher onPublish={onPublish} />
+			<Readout id="a" />
+			{showB && <Readout id="b" />}
+		</PlayerProvider>
+	);
+}
+
 describe("usePlayer", () => {
 	it("throws PlayerProviderMissingError when called outside the provider", () => {
 		expect(() => renderHook(() => usePlayer())).toThrow(PlayerProviderMissingError);
@@ -118,29 +148,15 @@ describe("usePlayhead / usePublishPlayhead", () => {
 
 	it("stops updating a consumer once it unmounts, without affecting siblings", () => {
 		let publish: (state: PlayheadState) => void = () => undefined;
-		function Publisher() {
-			publish = usePublishPlayhead();
-			return null;
-		}
-		function Readout({ id }: { id: string }) {
-			const { sec } = usePlayhead();
-			return <span data-testid={id}>{sec}</span>;
-		}
-		function Tree({ showB }: { showB: boolean }) {
-			return (
-				<PlayerProvider>
-					<Publisher />
-					<Readout id="a" />
-					{showB && <Readout id="b" />}
-				</PlayerProvider>
-			);
-		}
-		const { rerender } = render(<Tree showB={true} />);
+		const capture = (p: (state: PlayheadState) => void) => {
+			publish = p;
+		};
+		const { rerender } = render(<Tree showB={true} onPublish={capture} />);
 		act(() => publish({ sec: 1, playing: true }));
 		expect(screen.getByTestId("a").textContent).toBe("1");
 		expect(screen.getByTestId("b").textContent).toBe("1");
 
-		rerender(<Tree showB={false} />);
+		rerender(<Tree showB={false} onPublish={capture} />);
 		expect(screen.queryByTestId("b")).toBeNull();
 
 		// The unmounted consumer's listener must have been cleaned up — publishing again still updates the survivor.

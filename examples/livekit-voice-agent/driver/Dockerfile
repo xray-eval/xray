@@ -16,8 +16,8 @@ COPY sdk/python /workspace/sdk/python
 RUN pip install --upgrade pip && \
     pip install -e "/workspace/sdk/python[livekit]" && \
     pip install \
-      "pytest==9.1.1" \
-      "pytest-asyncio==1.4.0" \
+      "pytest==9.2.0" \
+      "pytest-asyncio==1.4.1.post1" \
       "httpx==0.28.1"
 
 COPY examples/livekit-voice-agent/driver /workspace/driver

@@ -226,7 +226,7 @@ function agentResponseFor(
 		const prev = sorted[j];
 		if (prev !== undefined && prev.role === "user") {
 			const gap = turn.voiceStartMs - prev.voiceEndMs;
-			return gap >= 0 ? gap : 0;
+			return Math.max(gap, 0);
 		}
 	}
 	return null;

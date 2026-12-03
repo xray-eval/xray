@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 // `import index from "*.html"` triggers Bun's HTML bundler: Bun walks the
 // shell's `<script type="module">` tags and bundles the React entry on boot.
-// With `bun --hot` the bundle is rebuilt on file change (HMR is off — see `development` below).
+// With `bun --hot` the bundle is rebuilt on file change (HMR is on — see `development` below).
 import index from "../../index.html";
 import { loadEnv } from "./env/env.ts";
 import { makeAnalyzeProcessor } from "./jobs/analyze-replay/analyze-replay.processor.ts";
